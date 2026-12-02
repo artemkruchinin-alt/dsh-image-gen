@@ -162,6 +162,9 @@ npm run verify
 npm run smoke -- --mock   # drive the provider path end to end, offline
 ```
 
+These run from a clone. The published bundle ships runtime files only (module, `lib/`, locales, docs,
+skill), so an installed plugin carries no test or tool code — and nothing in the plugin reads them.
+
 - `index.js` — the two tools: config schema, credentials, workspace policy, output contract.
 - `lib/endpoint.js` — URL and profile resolution, table-driven.
 - `lib/client.js` — HTTP, multipart edits, bounded parallelism, the error contract.
