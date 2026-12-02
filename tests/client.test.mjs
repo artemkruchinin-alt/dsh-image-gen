@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { editImages, generateImages, ProviderError, sendRequest } from '../lib/client.js'
+import { editImages, generateImages, ProviderError, refusesMask, sendRequest } from '../lib/client.js'
 import { startMockGateway, TINY_PNG } from './mock-gateway.mjs'
 
 /** Retry knobs that keep the suite honest about policy without real waiting. */
@@ -204,6 +204,51 @@ test('editImages sends multipart fields plus image and mask parts', async () => 
     // An empty field is dropped rather than sent as an empty string.
     assert.ok(!call.body.includes('name="size"'), 'blank fields are omitted')
   })
+})
+
+test('editImages drops the mask and retries once when the endpoint refuses it', async () => {
+  await withGateway(index => (index === 0
+    ? { status: 400, raw: '{"error":{"message":"Unsupported upload field: mask","code":400}}' }
+    : null), async gateway => {
+    const result = await editImages({
+      endpoint: `${gateway.baseUrl}/images/edits`,
+      apiKey: TOKEN,
+      fields: { model: 'flux3-image-klein', prompt: 'replace the apple with a tomato' },
+      image: { data: TINY_PNG, type: 'image/png', filename: 'source.png' },
+      mask: { data: TINY_PNG, type: 'image/png', filename: 'mask.png' },
+      retry: FAST_RETRY,
+    })
+    assert.equal(result.images.length, 1)
+    assert.equal(result.maskDropped, true, 'the caller is told the masked area was not honoured')
+    assert.equal(gateway.calls.length, 2)
+    assert.ok(gateway.calls[0].body.includes('name="mask"'), 'the first try carries the mask')
+    assert.ok(!gateway.calls[1].body.includes('name="mask"'), 'the retry sends the source only')
+    assert.ok(gateway.calls[1].body.includes('filename="source.png"'), 'the source still travels')
+  })
+})
+
+test('editImages does not retry a refusal that is not about the mask', async () => {
+  await withGateway({ status: 400, raw: '{"error":{"message":"prompt is too long"}}' }, async gateway => {
+    await assert.rejects(
+      editImages({
+        endpoint: `${gateway.baseUrl}/images/edits`,
+        apiKey: TOKEN,
+        fields: { model: 'flux3-image-klein', prompt: 'too long' },
+        image: { data: TINY_PNG, type: 'image/png', filename: 'source.png' },
+        mask: { data: TINY_PNG, type: 'image/png', filename: 'mask.png' },
+        retry: FAST_RETRY,
+      }),
+      error => error instanceof ProviderError && error.code === 'IMAGE_PROVIDER_ERROR',
+    )
+    assert.equal(gateway.calls.length, 1, 'a 400 about the prompt is the caller mistake, not the endpoint')
+  })
+})
+
+test('refusesMask answers only for a 400 that names the mask', () => {
+  assert.equal(refusesMask({ status: 400, bodyText: 'Unsupported upload field: mask' }), true)
+  assert.equal(refusesMask({ status: 400, bodyText: 'size must be 1024x1024' }), false)
+  assert.equal(refusesMask({ status: 503, bodyText: 'the mask worker is busy' }), false)
+  assert.equal(refusesMask(undefined), false)
 })
 
 test('editImages refuses to run without source bytes', async () => {

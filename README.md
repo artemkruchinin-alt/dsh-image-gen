@@ -39,6 +39,13 @@ says why nothing was attached.
 per model, so a run cut short by `maxImages` still shows both models. Each result carries its model and
 label, and the summary line states what was planned versus delivered.
 
+### Editing, and what a mask really costs
+
+`edit_image` posts the source and, when you pass one, a mask part. Some deployments take `image` only
+and answer `400 Unsupported upload field: mask`. The tool recognises that one refusal, retries once
+without the mask, and reports it in the result: the whole image was repainted and the masked area is not
+preserved. Said out loud rather than hidden, because a repaint is not what a mask asked for.
+
 ## Install
 
 ```powershell

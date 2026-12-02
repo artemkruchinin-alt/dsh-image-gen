@@ -917,6 +917,10 @@ export function apply(ctx, config) {
       }
       const failures = []
       const notices = []
+      if (mask !== null && response.maskDropped === true) {
+        notices.push('this provider refused the mask, so the whole image was repainted and the '
+          + 'masked area is not preserved; ask for the change in words, or point the profile at an endpoint that takes masks')
+      }
       if (typeof response.revised === 'string' && response.revised !== '') {
         notices.push(`the provider revised the instruction: ${response.revised}`)
       }
