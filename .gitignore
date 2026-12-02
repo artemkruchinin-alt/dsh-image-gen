@@ -2,6 +2,7 @@ node_modules/
 *.tgz
 generated/
 saved-images/
+.smoke/
 .DS_Store
 Thumbs.db
 *.log

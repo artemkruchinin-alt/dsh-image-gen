@@ -25,7 +25,8 @@
   "scripts": {
     "test": "node --test",
     "check": "node tools/publish-check.mjs",
-    "verify": "node tools/publish-check.mjs && node --test"
+    "verify": "node tools/publish-check.mjs && node --test",
+    "smoke": "node tools/live-smoke.mjs"
   },
   "keywords": [
     "dsh",
