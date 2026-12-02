@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Generación de imágenes",
+    "description": "Añade la herramienta generate_image: llama a una API de imágenes compatible con OpenAI, guarda cada resultado en el directorio de trabajo de la sesión y muestra las imágenes en la conversación cuando el modelo activo acepta entrada de imágenes. La clave de API se lee del almacén de credenciales indicado por apiKeyRef, nunca de la configuración."
+  }
+}

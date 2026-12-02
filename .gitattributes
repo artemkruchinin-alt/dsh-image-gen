@@ -1,0 +1,5 @@
+# Normalize line endings so a Windows checkout does not rewrite the whole tree.
+* text=auto eol=lf
+*.svg text eol=lf
+*.png binary
+*.jpg binary

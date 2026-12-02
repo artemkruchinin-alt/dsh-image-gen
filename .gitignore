@@ -1,0 +1,9 @@
+node_modules/
+*.tgz
+generated/
+saved-images/
+.DS_Store
+Thumbs.db
+*.log
+.credentials.yaml
+.env

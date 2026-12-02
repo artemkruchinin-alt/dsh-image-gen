@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Image generation",
+    "description": "Adds a generate_image tool that calls an OpenAI-compatible images API, saves each result into the session workspace, and shows the images in the conversation when the active model accepts image input. The API key is read from the credential store named by apiKeyRef, never from configuration.",
+    "detail": "docs/DETAIL.md"
+  }
+}

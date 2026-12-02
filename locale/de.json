@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bildgenerierung",
+    "description": "Stellt das Werkzeug generate_image bereit: ruft eine OpenAI-kompatible Images-API auf, speichert jedes Ergebnis im Arbeitsverzeichnis der Sitzung und zeigt die Bilder im Gespräch an, wenn das aktive Modell Bildeingaben akzeptiert. Der API-Schlüssel kommt aus dem durch apiKeyRef benannten Credential-Speicher, nie aus der Konfiguration."
+  }
+}

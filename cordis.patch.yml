@@ -1,0 +1,23 @@
+# Mounts the `generate_image` tool in this profile.
+# `baseUrl` and `model` are the two values you actually set per provider.
+# The API key is NOT stored here: `apiKeyRef` names a credential (see README.md).
+- insert:
+    - id: image-gen
+      name: 'dsh-image-gen'
+      config:
+        # OpenAI-compatible API base (".../v1"), a bare host, or the full
+        # ".../images/generations endpoint". Self-hosted gateways usually live
+        # under a path prefix, which works too.
+        baseUrl: https://api.openai.com/v1
+        # Default image model, e.g. gpt-image-1, dall-e-3, seedream, FLUX.1-schnell.
+        # GET <baseUrl>/models lists what your endpoint offers.
+        # Leave empty to require the `model` argument on every call.
+        model: ''
+        # Name of the credential holding the API key (letters, digits, underscore).
+        apiKeyRef: IMAGE_API_KEY
+        # Where generated files are saved, relative to the session working directory.
+        outputDir: generated
+        # Send `response_format`: auto (omit the field), b64_json, or url.
+        responseFormat: auto
+        # `size` sent when a call omits it; empty omits the field.
+        defaultSize: 1024x1024
