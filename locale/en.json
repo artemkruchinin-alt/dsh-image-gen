@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Image generation",
-    "description": "Adds generate_image and edit_image: OpenAI-compatible images APIs for generation and for refining an existing picture. Batches and cross-model comparisons come back as separate files in the session workspace and inline in the conversation when the active model accepts image input. Transient refusals (busy GPU, rate limit) are retried; a 400 is not. The API key is read from the credential store named by apiKeyRef, never from configuration.",
+    "description": "Adds generate_image and edit_image: OpenAI-compatible images APIs for generation and for refining an existing picture. Batches and cross-model comparisons come back as separate files in the session workspace and inline in the conversation when the active model accepts image input. Named provider profiles point one plugin at several vendors. Transient refusals (busy GPU, rate limit) are retried; a 400 is not. The API key is read from the credential store named by apiKeyRef, never from configuration.",
     "detail": "docs/DETAIL.md"
   }
 }
