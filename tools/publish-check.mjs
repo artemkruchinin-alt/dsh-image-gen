@@ -5,7 +5,8 @@
  * this script) for API-key literals, bearer tokens, private local paths, and
  * secret-store values, then checks the release sheet: manifest and patch files
  * exist, every locale describes the tools this version actually ships, the agent
- * skill is present and shaped, and the changelog covers the declared version.
+ * skill is present and shaped, the changelog covers the declared version, and the
+ * documentation only names settings and arguments the code really declares.
  * Exits non-zero with a `file:line` list on any hit.
  *
  * Run with `npm run check` before committing, packing, or publishing.
@@ -147,6 +148,66 @@ if (!new RegExp(`^## ${version.replace(/\./g, '\\.')}`, 'm').test(changelog)) {
 
 const patch = path.join(root, 'cordis.patch.yml')
 if (!existsSync(patch)) problems.push('cordis.patch.yml  the bundle patch layer is missing')
+
+/**
+ * Names the code actually defines, so prose cannot advertise a setting that does
+ * not exist. A reader who writes `retryBaseMs` into a patch file gets silence:
+ * unknown config entries are ignored, and the tuning they asked for never happens.
+ */
+const indexSource = readFileSync(path.join(root, 'index.js'), 'utf8')
+
+/**
+ * Keys declared by one top-level schema block.
+ * @param source - the module text.
+ * @param opener - text ending just before the block's opening brace.
+ * @returns the declared key names.
+ */
+function blockKeys(source, opener) {
+  const start = source.indexOf(opener)
+  if (start < 0) return new Set()
+  const body = source.slice(start + opener.length)
+  const end = body.indexOf('\n})')
+  const slice = end < 0 ? body : body.slice(0, end)
+  return new Set([...slice.matchAll(/^ {2}([A-Za-z][A-Za-z0-9]*)\s*:/gm)].map(found => found[1]))
+}
+
+const configKeys = blockKeys(indexSource, 'export const Config = Schema.object({')
+if (configKeys.size < 5) problems.push('index.js  the Config schema could not be read; the gate went blind')
+const providerKeys = blockKeys(indexSource, 'const ProviderSchema = Schema.object({')
+
+/** Every object key the shipped runtime mentions: config, profile, arguments, output. */
+const runtimeNames = new Set(
+  [...indexSource.matchAll(/^\s{2,}([a-z][A-Za-z0-9]*)\s*:/gm)].map(found => found[1]),
+)
+for (const libFile of existsSync(path.join(root, 'lib')) ? readdirSync(path.join(root, 'lib')) : []) {
+  const text = readFileSync(path.join(root, 'lib', libFile), 'utf8')
+  for (const found of text.matchAll(/^\s{2,}([a-z][A-Za-z0-9]*)\s*:/gm)) runtimeNames.add(found[1])
+}
+for (const key of [...configKeys, ...providerKeys]) runtimeNames.add(key)
+
+/** Identifiers shaped like something a user might set; camelCase counts. */
+const knobShape = /^[a-z][A-Za-z0-9]*(Ref|Dir|Url|Uri|Format|Seconds|Attempts|Ms|Size|Path|Width|Height|Limit|Count|Key|Names)$/
+/** Names from outside this codebase, which prose may legitimately mention. */
+const foreignNames = new Set(['apikey', 'baseurl', 'retryafter'])
+
+const proseFiles = ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'docs/DETAIL.md', 'docs/DETAIL.ru.md', skill,
+  ...(existsSync(path.join(root, 'locale')) ? readdirSync(path.join(root, 'locale')).map(name => `locale/${name}`) : [])]
+
+for (const docFile of proseFiles) {
+  if (!existsSync(path.join(root, docFile))) continue
+  const text = readFileSync(path.join(root, docFile), 'utf8')
+  for (const found of text.matchAll(/`([^`\n]{1,60})`/g)) {
+    const token = found[1].trim()
+    if (!/^[a-z][A-Za-z0-9]*$/.test(token)) continue
+    if (!knobShape.test(token)) continue
+    if (runtimeNames.has(token) || foreignNames.has(token.toLowerCase())) continue
+    problems.push(`${docFile}  advertises \`${token}\`, which the code never declares`)
+  }
+}
+
+for (const key of configKeys) {
+  if (!readme.includes(`\`${key}\``)) problems.push(`README.md  does not document the config key ${key}`)
+}
 
 console.log(`checked ${scanned.length} files against ${compiled.length} secret rules`)
 if (problems.length > 0) {

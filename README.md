@@ -144,7 +144,7 @@ Real endpoints differ, and the tool reports whatever the provider says instead o
 
 ```
 npm test      # node --test, pure modules against a mock gateway
-npm run check # release gate: no secrets, declarations intact
+npm run check # release gate: no secrets, intact declarations, docs that name real settings
 npm run verify
 npm run smoke -- --mock   # drive the provider path end to end, offline
 ```
@@ -158,7 +158,8 @@ npm run smoke -- --mock   # drive the provider path end to end, offline
 - `lib/png.js` — PNG `tEXt` metadata writer and reader.
 - `tests/` — unit tests plus a scriptable mock gateway (`tests/mock-gateway.mjs`) that reproduces the
   awkward provider behaviours offline.
-- `tools/publish-check.mjs` — release gate: refuses key literals, bearer tokens, and private paths.
+- `tools/publish-check.mjs` — release gate: refuses key literals, bearer tokens, and private paths, and
+  refuses documentation that advertises a setting the code never declares.
 - `tools/live-smoke.mjs` — runs the same provider path against real hardware, or `--mock` for an offline
   rehearsal. It reads the key from an environment variable only, never from a file or a flag:
   `IMAGE_API_KEY=... npm run smoke -- --base-url https://gpu.lan/v1 --models a-turbo,b-klein --n 2`.
