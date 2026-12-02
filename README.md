@@ -174,6 +174,10 @@ skill), so an installed plugin carries no test or tool code — and nothing in t
 - `lib/png.js` — PNG `tEXt` metadata writer and reader.
 - `tests/` — unit tests plus a scriptable mock gateway (`tests/mock-gateway.mjs`) that reproduces the
   awkward provider behaviours offline.
+- `tests/gateway-contract.test.mjs` — two live endpoints at once: a queue-full `503` retried until the
+  queue drains, a server hint that raises the wait, two named profiles that must not cross wires, a
+  vendor behind a path prefix, and one vendor taking a mask while the other refuses it. The refusals are
+  copied from a real gateway, so the contract survives whoever edits backoff next.
 - `tools/publish-check.mjs` — release gate: refuses key literals, bearer tokens, and private paths, and
   refuses documentation that advertises a setting the code never declares.
 - `tools/live-smoke.mjs` — runs the same provider path against real hardware, or `--mock` for an offline
