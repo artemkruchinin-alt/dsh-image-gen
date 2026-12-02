@@ -102,6 +102,7 @@ so widen the range only if you have tested it.
 - `locale/*.json` — `meta.title` / `meta.description` for the Plugins page (en, ru, zh, ja, de, es, fr, pt).
 - `docs/DETAIL.md`, `docs/preview.svg` — the one-image detail document (English and Russian).
 - `tools/publish-check.mjs` — release gate: refuses key literals, bearer tokens, and private paths.
+- `INSTALL.md` — Russian walkthrough for rolling the bundle out to several machines.
 
 Run `npm run check` before committing or publishing.
 

@@ -1,0 +1,31 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The plugin module is ESM with peer imports, so parse it as .mjs; nothing is
+      # installed and no network is used.
+      - name: Parse the plugin module
+        shell: bash
+        run: |
+          cp index.js "$RUNNER_TEMP/index.mjs"
+          node --check "$RUNNER_TEMP/index.mjs"
+
+      - name: Validate package declarations and locale files
+        shell: bash
+        run: node -e "const p=require('./package.json');const fs=require('fs');if(!p.dsh?.bundle?.patch)throw new Error('no dsh.bundle.patch');if(!fs.existsSync('cordis.patch.yml'))throw new Error('missing bundle patch');for(const f of fs.readdirSync('locale')){const m=JSON.parse(fs.readFileSync('locale/'+f,'utf8')).meta;if(!m?.title||!m?.description)throw new Error(f+' lacks meta');if(m.detail&&!fs.existsSync(m.detail))throw new Error(f+' points at missing '+m.detail)}console.log('declarations ok')"
+
+      - name: Release gate
+        shell: bash
+        run: npm run check --silent
