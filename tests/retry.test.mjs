@@ -412,6 +412,28 @@ describe('withRetry', () => {
     assert.deepEqual(sleeps, [3000, 1500])
   })
 
+  test('a hint shorter than the step does not cut the backoff short', async () => {
+    let clock = 0
+    const sleeps = []
+    let calls = 0
+    const value = await withRetry(async () => {
+      calls += 1
+      if (calls <= 2) throw providerError(503, BODY_VRAM, '5')
+      return 'done'
+    }, {
+      attempts: 5,
+      baseMs: 8000,
+      maxMs: 90000,
+      jitter: noJitter,
+      sleep: async ms => { sleeps.push(ms); clock += ms },
+      now: () => clock,
+    })
+    assert.equal(value, 'done')
+    // The gateway asked for 5s; the queue really needs longer, and the schedule
+    // already says 8s then 16s, so the hint must not buy a shorter wait.
+    assert.deepEqual(sleeps, [8000, 16000])
+  })
+
   test('honours an HTTP-date Retry-After against the injected clock', async () => {
     let clock = 0
     const sleeps = []

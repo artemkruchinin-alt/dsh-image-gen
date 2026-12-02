@@ -84,11 +84,13 @@ export const Config = Schema.object({
     .number()
     .default(5)
     .description('Tries per image request. Only transient refusals (busy card, rate limit, 5xx) are retried; the '
-      + 'default budget waits about two minutes, which is what loading a model onto the card actually takes.'),
+      + 'default budget waits up to two minutes, which is what loading a model onto the card actually takes. Full '
+      + 'jitter randomises each step down, so the average is nearer a minute.'),
   retryBaseSeconds: Schema
     .number()
     .default(8)
-    .description('First backoff step between tries; each later step doubles it, and a `Retry-After` header beats both.'),
+    .description('First backoff step between tries; each later step doubles it. A `Retry-After` header can raise '
+      + 'the wait, never shorten it, because a busy queue drains slower than it asks you to poll.'),
   retryMaxSeconds: Schema
     .number()
     .default(90)
@@ -96,7 +98,8 @@ export const Config = Schema.object({
   concurrency: Schema
     .number()
     .default(2)
-    .description('How many image requests may be in flight inside one call. A GPU gateway is shared.'),
+    .description('How many image requests may be in flight inside one call. One card serves one or two at a time; '
+      + 'raising this past what the card runs turns deliveries into retries.'),
   maxImages: Schema
     .number()
     .default(PLAN_DEFAULTS.maxImages)

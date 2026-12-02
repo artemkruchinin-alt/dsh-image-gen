@@ -19,8 +19,9 @@ what this bundle is.
 2. Build a work plan: `n` variants per model, optionally the same prompt across several `models`.
    Requests go out one-image-per-call (`n=1`), because that is what real gateways accept; a few run in
    parallel, bounded by `concurrency`.
-3. Retry transient refusals — a busy card, a rate limit, a 5xx — with exponential backoff and respect
-   for `Retry-After`. A `400` about unsupported arguments is never retried: hammering it cannot help.
+3. Retry transient refusals — a busy card, a rate limit, a 5xx — with exponential backoff. A `Retry-After`
+   header can lengthen the wait but never shorten it: a gateway polling hint describes its queue, not your
+   place in it. A `400` about unsupported arguments is never retried: hammering it cannot help.
 4. Decode each result (`b64_json`, or `url` which it then downloads), identify the format from the
    bytes, and embed prompt/model metadata into PNG files.
 5. Write it into the **session working directory** (`outputDir` by default, or `save_path`), always
@@ -79,11 +80,16 @@ the tools work exactly the same without it. [INSTALL.md](INSTALL.md) has the per
 | `providers` | `[]` | named profiles, each field overriding the flat default (see below) |
 | `timeoutSeconds` | `300` | budget for one call, including waits and every image in a batch |
 | `retryAttempts` | `5` | tries per image request; only transient refusals are retried |
-| `retryBaseSeconds` | `8` | first backoff step (it doubles); a `Retry-After` header beats it |
+| `retryBaseSeconds` | `8` | first backoff step (it doubles; full jitter randomises each step down) |
 | `retryMaxSeconds` | `90` | ceiling for one backoff step |
-| `concurrency` | `2` | how many requests one call may have in flight |
+| `concurrency` | `2` | how many requests one call may have in flight; one card serves one or two at a time |
 | `maxImages` | `8` | hard cap on images per call, across models and slots |
 | `writeMetadata` | `true` | embed prompt and model into PNG files |
+
+One card runs one or two images at a time. Point `concurrency: 8` at a single RTX 3090 and the gateway
+answers `503 the image queue is full` faster than that queue drains: in a measured run of eight images
+at eight in flight, four arrived and four reported the gateway's own refusal after their retries ran
+out. The default of 2 is a measurement, not timidity; raise `retryAttempts` before raising this.
 
 ### Several providers
 
