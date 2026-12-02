@@ -1,6 +1,6 @@
 {
   "name": "dsh-image-gen",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Adds a generate_image tool to DeepSeek Harness: OpenAI-compatible image generation, saved into the workspace and shown in the conversation.",
   "private": false,
   "type": "module",
@@ -14,6 +14,7 @@
   "icon": "./icon.svg",
   "files": [
     "index.js",
+    "lib",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
@@ -21,7 +22,9 @@
     "README.md"
   ],
   "scripts": {
-    "check": "node tools/publish-check.mjs"
+    "test": "node --test",
+    "check": "node tools/publish-check.mjs",
+    "verify": "node tools/publish-check.mjs && node --test"
   },
   "keywords": [
     "dsh",

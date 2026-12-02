@@ -1,4 +1,4 @@
-# Mounts the `generate_image` tool in this profile.
+# Mounts `generate_image` and `edit_image` in this profile.
 # `baseUrl` and `model` are the two values you actually set per provider.
 # The API key is NOT stored here: `apiKeyRef` names a credential (see README.md).
 - insert:
@@ -6,7 +6,7 @@
       name: 'dsh-image-gen'
       config:
         # OpenAI-compatible API base (".../v1"), a bare host, or the full
-        # ".../images/generations endpoint". Self-hosted gateways usually live
+        # ".../images/generations" endpoint. Self-hosted gateways usually live
         # under a path prefix, which works too.
         baseUrl: https://api.openai.com/v1
         # Default image model, e.g. gpt-image-1, dall-e-3, seedream, FLUX.1-schnell.
@@ -21,3 +21,31 @@
         responseFormat: auto
         # `size` sent when a call omits it; empty omits the field.
         defaultSize: 1024x1024
+
+        # --- retries and batches -------------------------------------------
+        # Budget for one tool call, including backoff and every image in a batch.
+        timeoutSeconds: 300
+        # Tries per image request. Only transient refusals (busy card, 429, 5xx)
+        # are retried; a 400 about unsupported arguments is never retried.
+        retryAttempts: 3
+        retryBaseSeconds: 5
+        retryMaxSeconds: 90
+        # A GPU gateway is a shared resource: keep this small.
+        concurrency: 2
+        # Hard cap on images produced by one call, across models and slots.
+        maxImages: 8
+        # Embed prompt and model into PNG files so they stay self-describing.
+        writeMetadata: true
+
+        # --- several providers ---------------------------------------------
+        # Named profiles selectable with the `profile` argument; each field
+        # overrides the flat default above. Omitting `profile` uses the first one.
+        providers: []
+        # providers:
+        #   - name: gpu
+        #     baseUrl: http://gpu.lan:4000/image-api/v1
+        #     model: flux3-image-klein
+        #   - name: cloud
+        #     baseUrl: https://api.openai.com/v1
+        #     model: gpt-image-1
+        #     apiKeyRef: OPENAI_IMAGE_KEY
