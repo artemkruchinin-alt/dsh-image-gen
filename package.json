@@ -18,6 +18,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
+    "skills",
     "icon.svg",
     "README.md"
   ],

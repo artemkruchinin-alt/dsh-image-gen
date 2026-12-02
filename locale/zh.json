@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "图像生成",
-    "description": "添加 generate_image 工具：调用与 OpenAI 兼容的 images API，把每张结果保存到会话工作目录，并在当前模型接受图片输入时显示到对话中。API 密钥从 apiKeyRef 指定的凭据存储读取，不写入配置。"
+    "description": "添加 generate_image 和 edit_image:使用与 OpenAI 兼容的 images API 生成图片,或修改已有的图片。批量生成和模型对比会作为独立文件保存到会话的工作目录,并在当前模型接受图片输入时显示到对话中。临时性拒绝(GPU 被占用、限流)会自动重试,400 不会。API 密钥从 apiKeyRef 指定的凭据存储读取,不写入配置。"
   }
 }

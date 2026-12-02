@@ -54,6 +54,11 @@ Both routes work from the **Plugins** page too, and an agent with the `plugin_ma
 it. A code change in an already installed bundle needs an app restart to load the new module
 generation; a configuration change applies to the running profile.
 
+The package also ships `skills/image-gen/SKILL.md` — the conventions this plugin works best under: file
+naming, variant batches in one call, honest model comparison, and refining a saved picture with
+`edit_image` instead of regenerating it. Copy that folder into `~/.dsh/skills/` to hand it to an agent;
+the tools work exactly the same without it. [INSTALL.md](INSTALL.md) has the per-machine walkthrough.
+
 ## Configure
 
 | Field | Default | Meaning |
@@ -66,8 +71,8 @@ generation; a configuration change applies to the running profile.
 | `defaultSize` | `1024x1024` | `size` when a call omits it; empty omits the field |
 | `providers` | `[]` | named profiles, each field overriding the flat default (see below) |
 | `timeoutSeconds` | `300` | budget for one call, including waits and every image in a batch |
-| `retryAttempts` | `3` | tries per image request; only transient refusals are retried |
-| `retryBaseSeconds` | `5` | first backoff step; a `Retry-After` header beats it |
+| `retryAttempts` | `5` | tries per image request; only transient refusals are retried |
+| `retryBaseSeconds` | `8` | first backoff step (it doubles); a `Retry-After` header beats it |
 | `retryMaxSeconds` | `90` | ceiling for one backoff step |
 | `concurrency` | `2` | how many requests one call may have in flight |
 | `maxImages` | `8` | hard cap on images per call, across models and slots |

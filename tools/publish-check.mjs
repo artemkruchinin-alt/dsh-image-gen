@@ -3,8 +3,10 @@
  *
  * Scans every tracked-shaped file (everything except `node_modules`, `.git`, and
  * this script) for API-key literals, bearer tokens, private local paths, and
- * secret-store values, then verifies that the package's own declarations point
- * at files that exist. Exits non-zero with a `file:line` list on any hit.
+ * secret-store values, then checks the release sheet: manifest and patch files
+ * exist, every locale describes the tools this version actually ships, the agent
+ * skill is present and shaped, and the changelog covers the declared version.
+ * Exits non-zero with a `file:line` list on any hit.
  *
  * Run with `npm run check` before committing, packing, or publishing.
  *
@@ -98,6 +100,49 @@ for (const declared of manifest.files ?? []) {
   const target = path.join(root, declared.replace(/\*.*$/, '').replace(/\//g, path.sep))
   if (declared.includes('*')) continue
   if (!existsSync(target)) problems.push(`package.json  "files" lists ${declared}, which does not exist`)
+}
+
+/**
+ * The rest of the release sheet: what the package promises must be in the package.
+ *
+ * A locale that still describes the previous release makes the Plugins page lie;
+ * a declared skill that is not shipped means the agent never gets the
+ * conventions the changelog advertises. All of this is cheap to check here and
+ * expensive to notice after `npm publish`.
+ */
+const version = String(manifest.version)
+const toolNames = ['generate_image', 'edit_image']
+
+for (const localeFile of existsSync(path.join(root, 'locale')) ? readdirSync(path.join(root, 'locale')) : []) {
+  const meta = JSON.parse(readFileSync(path.join(root, 'locale', localeFile), 'utf8')).meta ?? {}
+  for (const tool of toolNames) {
+    if (!String(meta.description ?? '').includes(tool)) {
+      problems.push(`locale/${localeFile}  description still omits ${tool}`)
+    }
+  }
+}
+
+const skill = 'skills/image-gen/SKILL.md'
+if (!existsSync(path.join(root, skill))) {
+  problems.push(`${skill}  the advertised agent skill is not shipped`)
+} else {
+  const text = readFileSync(path.join(root, skill), 'utf8')
+  const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
+  if (!front) problems.push(`${skill}  has no frontmatter block`)
+  else {
+    for (const field of ['name:', 'description:', 'whenToUse:']) {
+      if (!front[1].includes(field)) problems.push(`${skill}  frontmatter lacks ${field}`)
+    }
+  }
+  if (text.split('\n').length > 90) problems.push(`${skill}  is over 90 lines; skills cost every session`)
+}
+
+const readme = existsSync(path.join(root, 'README.md')) ? readFileSync(path.join(root, 'README.md'), 'utf8') : ''
+if (!readme.includes(skill)) problems.push(`README.md  does not point at ${skill}`)
+
+const changelog = existsSync(path.join(root, 'CHANGELOG.md')) ? readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8') : ''
+if (!new RegExp(`^## ${version.replace(/\./g, '\\.')}`, 'm').test(changelog)) {
+  problems.push(`CHANGELOG.md  has no section for the declared version ${version}`)
 }
 
 const patch = path.join(root, 'cordis.patch.yml')

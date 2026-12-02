@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Bildgenerierung",
-    "description": "Stellt das Werkzeug generate_image bereit: ruft eine OpenAI-kompatible Images-API auf, speichert jedes Ergebnis im Arbeitsverzeichnis der Sitzung und zeigt die Bilder im Gespräch an, wenn das aktive Modell Bildeingaben akzeptiert. Der API-Schlüssel kommt aus dem durch apiKeyRef benannten Credential-Speicher, nie aus der Konfiguration."
+    "description": "Stellt generate_image und edit_image bereit: OpenAI-kompatible Images-APIs zum Erzeugen und zum Überarbeiten eines vorhandenen Bildes. Serien und Modellvergleiche kommen als einzelne Dateien im Arbeitsverzeichnis der Sitzung an und erscheinen im Gespräch, wenn das aktive Modell Bildeingaben akzeptiert. Vorübergehende Ablehnungen (belegte GPU, Ratenlimit) werden wiederholt, ein 400-Fehler nicht. Der API-Schlüssel kommt aus dem durch apiKeyRef benannten Credential-Speicher, nie aus der Konfiguration."
   }
 }

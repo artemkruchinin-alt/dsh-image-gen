@@ -22,6 +22,7 @@ import { HarnessError } from '@deepseek-ai/dsh-error'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 
 import { embedTextChunks } from './lib/png.js'
+import { attachmentBlock, normalizationHint } from './lib/attachment.js'
 import { mapPool, editImages, generateImages, MAX_IMAGE_BYTES } from './lib/client.js'
 import { PLAN_DEFAULTS, planWork, summarizePlan } from './lib/batch.js'
 import { profileNames, resolveEndpoint, resolveModelsUrl, resolveProfile } from './lib/endpoint.js'
@@ -81,12 +82,13 @@ export const Config = Schema.object({
     .description('Budget for one tool call, including waits and every image in a batch.'),
   retryAttempts: Schema
     .number()
-    .default(3)
-    .description('Tries per image request. Only transient refusals (busy card, rate limit, 5xx) are retried.'),
+    .default(5)
+    .description('Tries per image request. Only transient refusals (busy card, rate limit, 5xx) are retried; the '
+      + 'default budget waits about two minutes, which is what loading a model onto the card actually takes.'),
   retryBaseSeconds: Schema
     .number()
-    .default(5)
-    .description('First backoff step between tries; a `Retry-After` header beats it.'),
+    .default(8)
+    .description('First backoff step between tries; each later step doubles it, and a `Retry-After` header beats both.'),
   retryMaxSeconds: Schema
     .number()
     .default(90)
@@ -383,6 +385,11 @@ export function apply(ctx, config) {
       bytes: 0,
       width: 0,
       height: 0,
+      // Facts about the workspace file, kept separate from the attachment's,
+      // because the store normalizes what it keeps.
+      fileMediaType: '',
+      fileBytes: 0,
+      attachment: null,
       attachmentId: null,
       providerUrl: image.url ?? null,
       note: null,
@@ -408,6 +415,9 @@ export function apply(ctx, config) {
         entry.note = `saved without embedded metadata: ${error?.message ?? error}`
       }
     }
+    entry.fileMediaType = mediaType
+    entry.fileBytes = data.byteLength
+    // Until publication says otherwise, the conversation copy is these bytes.
     entry.mediaType = mediaType
     entry.bytes = data.byteLength
 
@@ -444,9 +454,19 @@ export function apply(ctx, config) {
           ? `${fileStem(work.stem)}.${mediaType.split('/')[1]}`
           : entry.displayPath.split(/[\\/]/).pop(),
       })
-      entry.attachmentId = ref.attachmentId
-      entry.width = ref.width
-      entry.height = ref.height
+      // The store owns these fields from here on. It may hand back a different
+      // encoding than `data` (a large PNG comes back re-normalized), and the
+      // harness verifies all four against the stored bytes on every later turn,
+      // so a copy of our own numbers would poison the Session permanently.
+      const block = attachmentBlock(ref, entry.displayPath === null
+        ? null
+        : entry.displayPath.split(/[\\/]/).pop())
+      entry.attachment = block
+      entry.attachmentId = block.attachmentId
+      entry.mediaType = block.mediaType
+      entry.bytes = block.bytes
+      entry.width = block.width
+      entry.height = block.height
     } catch (error) {
       if (error?.name === 'AbortError') throw error
       entry.note = `not shown in the conversation: ${error?.message ?? error}`
@@ -524,6 +544,34 @@ export function apply(ctx, config) {
               bytes: { type: 'integer', required: true },
               width: { type: 'integer', required: true },
               height: { type: 'integer', required: true },
+              fileMediaType: { type: 'string', required: true },
+              fileBytes: { type: 'integer', required: true },
+              attachment: {
+                required: true,
+                oneOf: [
+                  { type: 'null' },
+                  {
+                    type: 'object',
+                    additionalProperties: false,
+                    properties: {
+                      attachmentId: { type: 'string', required: true },
+                      mediaType: { type: 'string', required: true },
+                      bytes: { type: 'integer', required: true },
+                      width: { type: 'integer', required: true },
+                      height: { type: 'integer', required: true },
+                      name: { type: 'string' },
+                      originalDimensions: {
+                        type: 'object',
+                        additionalProperties: false,
+                        properties: {
+                          width: { type: 'integer', required: true },
+                          height: { type: 'integer', required: true },
+                        },
+                      },
+                    },
+                  },
+                ],
+              },
               attachmentId: { required: true, oneOf: [{ type: 'string' }, { type: 'null' }] },
               providerUrl: { required: true, oneOf: [{ type: 'string' }, { type: 'null' }] },
               note: { required: true, oneOf: [{ type: 'string' }, { type: 'null' }] },
@@ -553,30 +601,27 @@ export function apply(ctx, config) {
         }${value.notice === null ? '' : `; ${value.notice}`}`,
       }]
       for (const image of value.images) {
+        // Leading newline: the harness concatenates text blocks, so without it the
+        // header and every image line run together into one unreadable sentence.
+        const saved = image.path === null
+          ? 'not saved'
+          : `saved to ${image.path} (${image.fileMediaType}, ${image.fileBytes} bytes)`
+        const shown = image.attachment === null
+          ? ''
+          : `; shown here as ${image.width}x${image.height} ${image.mediaType}`
+            + normalizationHint(image.fileMediaType, image.fileBytes, image.attachment)
         blocks.push({
           type: 'text',
-          text: `${image.label}: ${image.width}x${image.height} ${image.mediaType}, ${image.bytes} bytes, `
-            + `${image.path === null ? 'not saved' : `saved to ${image.path}`}`
-            + `${image.note === null ? '' : `; ${image.note}`}`,
+          text: `\n${image.label}: ${saved}${shown}${image.note === null ? '' : `; ${image.note}`}`,
         })
-        if (image.attachmentId !== null) {
-          blocks.push({
-            type: 'image',
-            attachment: {
-              attachmentId: image.attachmentId,
-              mediaType: image.mediaType,
-              bytes: image.bytes,
-              width: image.width,
-              height: image.height,
-              ...(image.displayPath === null
-                ? {}
-                : { name: image.displayPath.split(/[\\/]/).pop() }),
-            },
-          })
+        // The block is the store's own reference, byte for byte: re-deriving any
+        // field here is what made old Sessions unreadable.
+        if (image.attachment !== null) {
+          blocks.push({ type: 'image', attachment: image.attachment })
         }
       }
       for (const failure of value.failures) {
-        blocks.push({ type: 'text', text: `failed ${failure.label} (${failure.model}): ${failure.error}` })
+        blocks.push({ type: 'text', text: `\nfailed ${failure.label} (${failure.model}): ${failure.error}` })
       }
       return blocks
     },
@@ -748,7 +793,7 @@ export function apply(ctx, config) {
       }
 
       const summary = images.length === 0
-        ? `generated no images with the plan: ${summarizePlan(plan)}`
+        ? `nothing came back; ${summarizePlan(plan)}`
         : `${summarizePlan(plan)}; ${images.length} image(s) came back from ${
             new Set(images.map(image => image.model)).size
           } model(s)`

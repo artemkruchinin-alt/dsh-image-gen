@@ -27,8 +27,11 @@
         timeoutSeconds: 300
         # Tries per image request. Only transient refusals (busy card, 429, 5xx)
         # are retried; a 400 about unsupported arguments is never retried.
-        retryAttempts: 3
-        retryBaseSeconds: 5
+        # 5 tries with an 8s first step wait ~2 minutes in total, which is about
+        # how long loading a model onto the card takes. The `Retry-After` header,
+        # when the gateway sends one, overrides the schedule.
+        retryAttempts: 5
+        retryBaseSeconds: 8
         retryMaxSeconds: 90
         # A GPU gateway is a shared resource: keep this small.
         concurrency: 2
