@@ -170,7 +170,7 @@ for (const row of rejections) {
     assert.throws(() => planWork(row.args), error => {
       assert.ok(error instanceof RangeError, 'planning failures are RangeError')
       assert.match(error.message, row.want)
-      assert.match(error.message, /image-gen: /, 'the model sees which plugin spoke')
+      assert.match(error.message, /primoart-image-gen: /, 'the model sees which plugin spoke')
       return true
     })
   })

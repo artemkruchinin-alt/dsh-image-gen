@@ -11,7 +11,7 @@
  * resolved per call through `ctx.credentials` (stored file, launch environment, or
  * a `.env` file), so the profile patch stays safe to sync and share.
  *
- * @module dsh-image-gen
+ * @module primoart-dsh-image-gen
  */
 
 import path from 'node:path'
@@ -28,10 +28,10 @@ import { PLAN_DEFAULTS, planWork, summarizePlan } from './lib/batch.js'
 import { profileNames, resolveEndpoint, resolveModelsUrl, resolveProfile } from './lib/endpoint.js'
 
 /** Cordis plugin name used by loader diagnostics and the plugin row. */
-export const name = 'image-gen'
+export const name = 'primoart-image-gen'
 
 /** This version, written into the metadata of generated files. */
-const TOOL_VERSION = 'dsh-image-gen/1.1.0'
+const TOOL_VERSION = 'primoart-dsh-image-gen/2.0.0'
 
 /** Services this plugin cannot work without; optional ones use `ctx.get`. */
 export const inject = ['tools', 'fs', 'workingDirectory']
@@ -129,7 +129,7 @@ class ImageGenError extends HarnessError {}
 function toToolError(error) {
   if (error?.name === 'AbortError' || error?.name === 'TimeoutError') throw error
   throw new ImageGenError(
-    error?.message ?? 'image-gen: the request failed without a message',
+    error?.message ?? 'primoart-image-gen: the request failed without a message',
     typeof error?.code === 'string' ? error.code : 'IMAGE_REQUEST_FAILED',
   )
 }
@@ -144,7 +144,7 @@ async function resolveApiKey(ctx, refName) {
   const ref = String(refName ?? '').trim()
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(ref)) {
     throw new ImageGenError(
-      `image-gen: apiKeyRef "${refName}" is not a credential name; use letters, digits, and underscores`,
+      `primoart-image-gen: apiKeyRef "${refName}" is not a credential name; use letters, digits, and underscores`,
       'IMAGE_KEY_REF_INVALID',
     )
   }
@@ -217,7 +217,7 @@ async function pickDestination(wanted, signal) {
       throw error
     }
   }
-  throw new ImageGenError(`image-gen: 50 names based on "${stem}" already exist`, 'IMAGE_NAME_EXHAUSTED')
+  throw new ImageGenError(`primoart-image-gen: 50 names based on "${stem}" already exist`, 'IMAGE_NAME_EXHAUSTED')
 }
 
 /**
@@ -330,7 +330,7 @@ export function apply(ctx, config) {
     if (format !== '' && format !== 'auto') {
       if (format !== 'b64_json' && format !== 'url') {
         throw new ImageGenError(
-          `image-gen: responseFormat must be auto, b64_json, or url (got "${profile.responseFormat}")`,
+          `primoart-image-gen: responseFormat must be auto, b64_json, or url (got "${profile.responseFormat}")`,
           'IMAGE_CONFIG_INVALID',
         )
       }
@@ -352,7 +352,7 @@ export function apply(ctx, config) {
     const target = await ctx.fs.resolve(requested, { cwd, signal: exec.signal })
     if (boundary !== undefined && !ctx.fs.contains(boundary, target)) {
       throw new ImageGenError(
-        `"${requested}" resolves outside the session working directory, and image-gen only writes inside it`,
+        `"${requested}" resolves outside the session working directory, and primoart-image-gen only writes inside it`,
         'IMAGE_OUTPUT_OUTSIDE_WORKSPACE',
       )
     }
@@ -490,7 +490,7 @@ export function apply(ctx, config) {
     const target = await ctx.fs.resolve(requested, { cwd, signal: exec.signal })
     if (boundary !== undefined && !ctx.fs.contains(boundary, target)) {
       throw new ImageGenError(
-        `"${requested}" resolves outside the session working directory, and image-gen only reads inside it`,
+        `"${requested}" resolves outside the session working directory, and primoart-image-gen only reads inside it`,
         'IMAGE_INPUT_OUTSIDE_WORKSPACE',
       )
     }
@@ -501,7 +501,7 @@ export function apply(ctx, config) {
     } catch (error) {
       if (error?.name === 'AbortError' || error?.name === 'TimeoutError') throw error
       throw new ImageGenError(
-        `image-gen: could not read the ${role} "${requested}": ${error?.message ?? error}`,
+        `primoart-image-gen: could not read the ${role} "${requested}": ${error?.message ?? error}`,
         'IMAGE_INPUT_UNREADABLE',
       )
     }
@@ -880,7 +880,7 @@ export function apply(ctx, config) {
         : null
       const model = String(args.model ?? context.profile.model ?? '').trim()
       if (model === '') {
-        throw new ToolArgsError(['no image model is configured: pass `model`, or set `model` in the image-gen plugin config'])
+        throw new ToolArgsError(['no image model is configured: pass `model`, or set `model` in the primoart-image-gen plugin config'])
       }
 
       let response

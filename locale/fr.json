@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Génération d'images",
+    "title": "PrimoArt — génération d'images",
     "description": "Ajoute generate_image et edit_image : des API d'images compatibles OpenAI pour générer une image et pour reprendre une image existante. Les séries et les comparaisons de modèles reviennent en fichiers distincts dans le répertoire de travail de la session et s'affichent dans la conversation lorsque le modèle actif accepte l'entrée d'images. Des profils de fournisseur nommés orientent un même plugin vers plusieurs fournisseurs. Les refus transitoires (GPU occupée, limite de débit) sont réessayés ; un 400 ne l'est jamais. La clé d'API est lue depuis le magasin d'identifiants nommé par apiKeyRef, jamais depuis la configuration."
   }
 }

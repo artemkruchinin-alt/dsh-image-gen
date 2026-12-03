@@ -123,7 +123,7 @@ for (const localeFile of existsSync(path.join(root, 'locale')) ? readdirSync(pat
   }
 }
 
-const skill = 'skills/image-gen/SKILL.md'
+const skill = 'skills/primoart-image-gen/SKILL.md'
 if (!existsSync(path.join(root, skill))) {
   problems.push(`${skill}  the advertised agent skill is not shipped`)
 } else {

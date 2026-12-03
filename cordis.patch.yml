@@ -2,8 +2,8 @@
 # `baseUrl` and `model` are the two values you actually set per provider.
 # The API key is NOT stored here: `apiKeyRef` names a credential (see README.md).
 - insert:
-    - id: image-gen
-      name: 'dsh-image-gen'
+    - id: primoart-image-gen
+      name: 'primoart-dsh-image-gen'
       config:
         # OpenAI-compatible API base (".../v1"), a bare host, or the full
         # ".../images/generations" endpoint. Self-hosted gateways usually live

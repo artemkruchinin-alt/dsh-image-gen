@@ -40,7 +40,7 @@ import { PLAN_DEFAULTS, planWork, summarizePlan } from '../lib/batch.js'
 import { embedTextChunks, readTextChunks } from '../lib/png.js'
 import { attachmentBlock } from '../lib/attachment.js'
 
-const TOOL_VERSION = 'dsh-image-gen/live-smoke'
+const TOOL_VERSION = 'primoart-dsh-image-gen/live-smoke'
 const DEFAULT_PROMPT = 'a red apple on a white table, single product photo, soft window light'
 const DEFAULT_EDIT_PROMPT = 'replace the apple with a single ripe tomato, keep the table and the light unchanged'
 

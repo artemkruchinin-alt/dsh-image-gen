@@ -1,6 +1,6 @@
-# dsh-image-gen
+# primoart-dsh-image-gen
 
-Image generation and image editing for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
+**PrimoArt** image generation and image editing for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 through any **OpenAI-compatible images API** (`POST /v1/images/generations`,
 `POST /v1/images/edits`). Two model-facing tools, `generate_image` and `edit_image`: pictures are
 written into the session workspace **and** shown inline in the conversation.
@@ -55,14 +55,18 @@ dsh plugin --profile desktop add github:<owner>/dsh-image-gen
 
 # or from a packed artifact
 npm pack
-dsh plugin --profile desktop add .\dsh-image-gen-1.1.0.tgz
+dsh plugin --profile desktop add .\primoart-dsh-image-gen-2.0.0.tgz
 ```
+
+The published package name is **`primoart-dsh-image-gen`**: an agent holding the `plugin_manager` tool
+installs it from the npm registry by that name (the tool asks which registry to use), and the same
+install works from the **Plugins** page. The GitHub route stays useful when you want a specific commit.
 
 Both routes work from the **Plugins** page too, and an agent with the `plugin_manager` tool can install
 it. A code change in an already installed bundle needs an app restart to load the new module
 generation; a configuration change applies to the running profile.
 
-The package also ships `skills/image-gen/SKILL.md` — the conventions this plugin works best under: file
+The package also ships `skills/primoart-image-gen/SKILL.md` — the conventions this plugin works best under: file
 naming, variant batches in one call, honest model comparison, and refining a saved picture with
 `edit_image` instead of regenerating it. Copy that folder into `~/.dsh/skills/` to hand it to an agent;
 the tools work exactly the same without it. [INSTALL.md](INSTALL.md) has the per-machine walkthrough.

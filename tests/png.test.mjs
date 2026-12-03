@@ -329,7 +329,7 @@ test('embedding keeps the file a structurally valid PNG', () => {
   const input = base()
   const original = Buffer.from(input)
   const out = bytesOf(embedTextChunks(input, [
-    { keyword: 'Software', value: 'dsh-image-gen' },
+    { keyword: 'Software', value: 'primoart-dsh-image-gen' },
     { keyword: 'prompt', value: 'a red fox' },
   ]))
 
@@ -383,14 +383,14 @@ test('embedding leaves the chunks it was not asked to touch alone', () => {
 
 test('ASCII and Latin-1 values stay in tEXt', () => {
   const out = embedTextChunks(base(), [
-    { keyword: 'Software', value: 'dsh-image-gen 1.0' },
+    { keyword: 'Software', value: 'primoart-dsh-image-gen 2.0' },
     { keyword: 'Copyright', value: 'caf\u00e9 \u00a9 2026' },
     { keyword: 'Description', value: 'line one\r\nline two' },
   ])
   const table = assertValidPng(out, 'latin-1')
   assert.deepEqual(table.order.filter(type => type === 'iTXt'), [], 'nothing here needs iTXt')
   assert.deepEqual(writtenText(out, 'latin-1'), [
-    { keyword: 'Software', value: 'dsh-image-gen 1.0', chunk: 'tEXt' },
+    { keyword: 'Software', value: 'primoart-dsh-image-gen 2.0', chunk: 'tEXt' },
     { keyword: 'Copyright', value: 'caf\u00e9 \u00a9 2026', chunk: 'tEXt' },
     // CR is not tEXt text at all, so it becomes the linefeed the spec asks for.
     { keyword: 'Description', value: 'line one\nline two', chunk: 'tEXt' },
@@ -807,9 +807,9 @@ test('an empty request changes nothing at all', () => {
 
 test('plain objects, buffers, and ArrayBuffers all behave', () => {
   const buffer = base()
-  const written = embedTextChunks(buffer, { Software: 'dsh-image-gen' })
+  const written = embedTextChunks(buffer, { Software: 'primoart-dsh-image-gen' })
   assert.ok(written instanceof Uint8Array, 'a write always yields bytes')
-  assert.deepEqual(readTextChunks(written), [{ keyword: 'Software', value: 'dsh-image-gen', chunk: 'tEXt' }])
+  assert.deepEqual(readTextChunks(written), [{ keyword: 'Software', value: 'primoart-dsh-image-gen', chunk: 'tEXt' }])
 
   const view = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength)
   assert.equal(embedTextChunks(view, []), view, 'a typed view counts as bytes too')
