@@ -16,7 +16,7 @@
 странице Plugins. Если нужен конкретный коммит, ставят с пина на репозиторий:
 
 ```powershell
-dsh plugin --profile desktop add "github:artemkruchinin-alt/dsh-image-gen#<40-символьный-commit>"
+dsh plugin --profile desktop add "github:artemkruchinin-alt/primoart-dsh-image-gen#<40-символьный-commit>"
 ```
 
 Актуальный коммит: страница репозитория → последняя запись в списке коммитов → кнопка ``copy full
@@ -28,7 +28,7 @@ git-спеку с полным коммитом; спека на ветку ил
 
 - **боковая страница Plugins** → установка стороннего бандла → вставить ту же строку `github:…#<sha>`;
 - **попросить агента**: «поставь бандл `primoart-dsh-image-gen` из npm в этот профиль» или, для пина на
-  коммит, «поставь бандл `github:artemkruchinin-alt/dsh-image-gen#<sha>` в этот профиль»
+  коммит, «поставь бандл `github:artemkruchinin-alt/primoart-dsh-image-gen#<sha>` в этот профиль»
   (у агента есть `plugin_manager`, операция требует подтверждения).
 
 Офлайн-вариант: `npm pack` на рабочей машине → перенести `.tgz` → `dsh plugin --profile desktop add

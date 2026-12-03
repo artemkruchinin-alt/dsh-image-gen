@@ -45,11 +45,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/artemkruchinin-alt/dsh-image-gen.git"
+    "url": "git+https://github.com/artemkruchinin-alt/primoart-dsh-image-gen.git"
   },
-  "homepage": "https://github.com/artemkruchinin-alt/dsh-image-gen",
+  "homepage": "https://github.com/artemkruchinin-alt/primoart-dsh-image-gen",
   "bugs": {
-    "url": "https://github.com/artemkruchinin-alt/dsh-image-gen/issues"
+    "url": "https://github.com/artemkruchinin-alt/primoart-dsh-image-gen/issues"
   },
   "dsh": {
     "bundle": {
