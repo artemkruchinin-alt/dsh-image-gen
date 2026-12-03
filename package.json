@@ -1,7 +1,7 @@
 {
   "name": "dsh-image-gen",
   "version": "1.1.0",
-  "description": "Adds a generate_image tool to DeepSeek Harness: OpenAI-compatible image generation, saved into the workspace and shown in the conversation.",
+  "description": "Adds generate_image and edit_image to DeepSeek Harness: OpenAI-compatible image generation and editing, with batches, model comparisons and named provider profiles, saved into the workspace and shown in the conversation.",
   "private": false,
   "type": "module",
   "main": "index.js",
