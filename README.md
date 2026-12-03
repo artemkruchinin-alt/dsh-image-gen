@@ -188,6 +188,10 @@ skill), so an installed plugin carries no test or tool code — and nothing in t
   rehearsal. It reads the key from an environment variable only, never from a file or a flag:
   `IMAGE_API_KEY=... npm run smoke -- --base-url https://gpu.lan/v1 --models a-turbo,b-klein --n 2`.
   It cannot mount the attachment store, so still make one image inside a conversation.
+- `tools/publish.ps1` — the release sequence in one sitting: gate, tests, "is this version already
+  in the registry", the tarball you are about to ship, a confirmation, the publish, and a read-back
+  of what the registry now reports. It never touches your npm credential — if you are not signed in
+  it says so and stops. `pwsh tools/publish.ps1 -DryRun` rehearses without publishing.
 - `INSTALL.md` — Russian walkthrough for rolling the bundle out to several machines.
 - `CHANGELOG.md` — release notes.
 
