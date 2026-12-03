@@ -1,6 +1,6 @@
 {
   "name": "primoart-dsh-image-gen",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Adds generate_image and edit_image to DeepSeek Harness: OpenAI-compatible image generation and editing, with batches, model comparisons and named provider profiles, saved into the workspace and shown in the conversation.",
   "private": false,
   "type": "module",
@@ -38,7 +38,7 @@
     "openai-compatible"
   ],
   "license": "MIT",
-  "author": "PrimoArt",
+  "author": "primoArt",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"

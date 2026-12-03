@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "PrimoArt-Bildgenerierung",
+    "title": "primoArt-Bildgenerierung",
     "description": "Stellt generate_image und edit_image bereit: OpenAI-kompatible Images-APIs zum Erzeugen und zum Überarbeiten eines vorhandenen Bildes. Serien und Modellvergleiche kommen als einzelne Dateien im Arbeitsverzeichnis der Sitzung an und erscheinen im Gespräch, wenn das aktive Modell Bildeingaben akzeptiert. Benannte Providerprofile richten ein Plugin auf mehrere Anbieter. Vorübergehende Ablehnungen (belegte GPU, Ratenlimit) werden wiederholt, ein 400-Fehler nicht. Der API-Schlüssel kommt aus dem durch apiKeyRef benannten Credential-Speicher, nie aus der Konfiguration."
   }
 }

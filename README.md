@@ -1,6 +1,6 @@
 # primoart-dsh-image-gen
 
-**PrimoArt** image generation and image editing for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
+**primoArt** image generation and image editing for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 through any **OpenAI-compatible images API** (`POST /v1/images/generations`,
 `POST /v1/images/edits`). Two model-facing tools, `generate_image` and `edit_image`: pictures are
 written into the session workspace **and** shown inline in the conversation.
@@ -55,7 +55,7 @@ dsh plugin --profile desktop add github:<owner>/dsh-image-gen
 
 # or from a packed artifact
 npm pack
-dsh plugin --profile desktop add .\primoart-dsh-image-gen-2.0.0.tgz
+dsh plugin --profile desktop add .\primoart-dsh-image-gen-2.0.1.tgz
 ```
 
 The published package name is **`primoart-dsh-image-gen`**: an agent holding the `plugin_manager` tool

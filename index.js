@@ -31,7 +31,7 @@ import { profileNames, resolveEndpoint, resolveModelsUrl, resolveProfile } from 
 export const name = 'primoart-image-gen'
 
 /** This version, written into the metadata of generated files. */
-const TOOL_VERSION = 'primoart-dsh-image-gen/2.0.0'
+const TOOL_VERSION = 'primoart-dsh-image-gen/2.0.1'
 
 /** Services this plugin cannot work without; optional ones use `ctx.get`. */
 export const inject = ['tools', 'fs', 'workingDirectory']
